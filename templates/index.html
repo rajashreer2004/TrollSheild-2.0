@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>TrollShield — Comment Diagnostics</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/styles.css') }}?v=20"
+  >
+</head>
+
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+
+      <div class="brand-text">
+        <span class="brand-name">TrollShield</span>
+        <span class="brand-sub">
+          intelligent comment diagnostics
+        </span>
+      </div>
+    </div>
+
+    <div class="status" id="statusPill">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusLabel">idle</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="panel input-panel" aria-label="Comment input">
+      <div class="panel-head">
+        <span class="panel-eyebrow">01 / INPUT</span>
+        <h2>Drop the comment</h2>
+      </div>
+
+      <textarea
+        id="commentInput"
+        placeholder="Paste a comment to run it through TrollShield…"
+        maxlength="2000"
+      ></textarea>
+
+      <div class="char-row">
+        <span id="charCount">0 / 2000</span>
+
+        <button
+          class="ghost-btn"
+          id="clearBtn"
+          type="button"
+        >
+          Clear
+        </button>
+      </div>
+
+      <div class="samples">
+        <span class="samples-label">Try a sample</span>
+        <div class="chip-row" id="sampleChips"></div>
+      </div>
+
+      <button
+        class="analyze-btn"
+        id="analyzeBtn"
+        type="button"
+      >
+        <span class="analyze-label">Run diagnostics</span>
+        <span class="analyze-icon">›</span>
+      </button>
+
+      <p class="hint">
+        Toxicity, sentiment, emotion, risk and safer rewriting are processed
+        through the connected Flask backend.
+      </p>
+    </section>
+
+    <section class="panel result-panel" aria-label="Scan result">
+      <div class="panel-head">
+        <span class="panel-eyebrow">02 / READOUT</span>
+        <h2>Scan result</h2>
+      </div>
+
+      <div class="result-empty" id="resultEmpty">
+        <div class="empty-glyph">◌</div>
+        <p>
+          No scan yet. Results will appear here after analysis.
+        </p>
+      </div>
+
+      <div class="result-body" id="resultBody" hidden>
+        <div class="gauge-row">
+          <div class="gauge-wrap">
+            <svg
+              viewBox="0 0 200 120"
+              class="gauge-svg"
+              id="gaugeSvg"
+            >
+              <path
+                d="M 20 100 A 80 80 0 0 1 180 100"
+                class="gauge-track"
+              />
+
+              <path
+                d="M 20 100 A 80 80 0 0 1 180 100"
+                class="gauge-fill"
+                id="gaugeFill"
+              />
+
+              <line
+                x1="100"
+                y1="100"
+                x2="100"
+                y2="30"
+                id="gaugeNeedle"
+                class="gauge-needle"
+              />
+
+              <circle
+                cx="100"
+                cy="100"
+                r="6"
+                class="gauge-hub"
+              />
+            </svg>
+
+            <div class="gauge-readout">
+              <span class="gauge-value" id="toxScoreValue">0</span>
+              <span class="gauge-unit">% toxicity</span>
+            </div>
+          </div>
+
+          <div class="badge-stack">
+            <div class="badge" id="riskBadge">
+              <span class="badge-label">risk level</span>
+              <span class="badge-value" id="riskValue">—</span>
+            </div>
+
+            <div class="badge" id="sentimentBadge">
+              <span class="badge-label">sentiment</span>
+              <span class="badge-value" id="sentimentValue">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="trace-wrap">
+          <span class="trace-label">signal trace</span>
+
+          <svg
+            viewBox="0 0 400 60"
+            class="trace-svg"
+            id="traceSvg"
+            preserveAspectRatio="none"
+          >
+            <polyline
+              id="tracePolyline"
+              points=""
+              class="trace-line"
+            />
+          </svg>
+        </div>
+
+        <div class="categories" id="categoryList">
+          <span class="section-label">category breakdown</span>
+        </div>
+
+        <div class="rewrite-box">
+          <span class="section-label">suggested rewrite</span>
+
+          <p id="rewriteText">—</p>
+
+          <button
+            class="ghost-btn small"
+            id="copyRewriteBtn"
+            type="button"
+          >
+            Copy rewrite
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel log-panel" aria-label="Scan history">
+      <div class="panel-head log-heading">
+        <div>
+          <span class="panel-eyebrow">03 / LOG</span>
+          <h2>Case log</h2>
+        </div>
+
+        <span class="log-count" id="logCount">0 scans</span>
+      </div>
+
+      <div class="log-table" id="logTable">
+        <div class="log-empty" id="logEmpty">
+          Scanned comments will be logged here, most recent first.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>
+      TrollShield · intelligent content protection
+    </span>
+  </footer>
+
+  <script
+    src="{{ url_for('static', filename='js/script.js') }}?v=20"
+  ></script>
+</body>
+</html>
